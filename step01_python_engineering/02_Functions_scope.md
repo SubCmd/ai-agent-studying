@@ -169,8 +169,25 @@ print(report(*units, **settings))
 ### 초급
 1. M02-E1: calculate_cost(units, price=3)을 작성한다. 7과 7, price=5의 결과를 출력한다. print와 return의 차이를 설명한다.
 
+``` python
+def calculate_cost(units, price=3):
+    cost = units * price
+    return cost
+
+print(calculate_cost(7))
+print(calculate_cost(7, 5))
+
+# 21
+# 35
+# return는 실질적인 값을 반환함. (결과값 반환)
+# print는 눈으로 확인하는 용도 (화면에 글자가 나오는 용도)
+```
+
 2. - M02-E2: [3, 5, 8]에 13을 추가하고 마지막 항목을 pop한다. 원래 리스트, 제거 값, 합계를 출력한다.
 
+``` python
+
+```
 
 ### 중습
 1. M02-E3: summarize(values)가 (합계, 건수, 최대값)을 반환하게 한다. 빈 목록의 최대값은 None이다. [10, 0, 20]과 []를 확인한다.
