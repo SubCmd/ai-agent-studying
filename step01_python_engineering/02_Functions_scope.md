@@ -37,7 +37,7 @@ print(total)
 def summarize(values):
     total = 0
     for value in values:
-        toatl += value
+        total += value
     return total, len(values)
 
 units = [10, 20, 30]
@@ -186,16 +186,119 @@ print(calculate_cost(7, 5))
 2. - M02-E2: [3, 5, 8]에 13을 추가하고 마지막 항목을 pop한다. 원래 리스트, 제거 값, 합계를 출력한다.
 
 ``` python
+values = [3, 5, 8]
+values.append(13)
+removed = values.pop()
 
+print(f"원래 리스트 : {values}")
+print(f"제거 값 : {removed}")
+print(f"합계 : {sum(values)}")
+
+# 원래 리스트 : [3, 5, 8]
+# 제거 값 : 13
+# 합계 : 16
 ```
 
-### 중습
+### 중급
 1. M02-E3: summarize(values)가 (합계, 건수, 최대값)을 반환하게 한다. 빈 목록의 최대값은 None이다. [10, 0, 20]과 []를 확인한다.
 
-2. - M02-E4: [("A", 2), ("B", 3), ("A", 4)]를 고객별 합계 딕셔너리와 고유 고객 수로 변환하는 함수를 작성한다.
+``` python
+def summarize(values):
+    largest = None
+    if values:
+        largest = max(values)
+    return sum(values), len(values), largest
 
+print(summarize([10, 0, 20]))
+print(summarize([]))
+
+# (30,3,20)
+# (0,0,None)
+```
+
+2. M02-E4: [("A", 2), ("B", 3), ("A", 4)]를 고객별 합계 딕셔너리와 고유 고객 수로 변환하는 함수를 작성한다.
+
+``` python
+def aggregate(records):
+    totals = {}
+    for customer_id, units in records:
+        totals[customer_id] = totals.get(customer_id, 0) + units
+    return totals, len(totals)
+
+print(aggregate([("A", 2), ("B", 3), ("A", 4)]))
+
+# ({'A': 6, 'B': 3}, 2)
+```
 
 ### 고급
 1. M02-E5: [{"id": "A", "units": 1}, {"id": "B", "units": 5}]에서 각 딕셔너리를 복사하고 복사본에만 사용량 3을 더한다. 원본이 그대로인지 출력으로 검증한다.
 
-2. - M02-E6: 고객별 사용량 튜플 리스트를 받아 10 이상만 필터링한 뒤 내림차순 정렬한다. 정렬 기준 함수와 컴프리헨션을 사용한다. 입력 [("A", 10), ("B", 5), ("C", 20)] → [("C", 20), ("A", 10)].
+``` python
+original = [{"id": "A", "units": 1}, {"id": "B", "units": 5}]
+cloned = [row.copy() for row in original]
+for row in cloned:
+    row["units"] += 3
+print(original)
+print(cloned)
+
+# [{'id': 'A', 'units': 1}, {'id': 'B', 'units': 5}]
+# [{'id': 'A', 'units': 4}, {'id': 'B', 'units': 8}]
+```
+
+2. M02-E6: 고객별 사용량 튜플 리스트를 받아 10 이상만 필터링한 뒤 내림차순 정렬한다. 정렬 기준 함수와 컴프리헨션을 사용한다. 입력 [("A", 10), ("B", 5), ("C", 20)] → [("C", 20), ("A", 10)].
+
+``` python
+def score(record):
+    return record[1]
+
+def select(records):
+    selected = [record for record in records if record[1] >= 10]
+    return sorted(selected, key=score, reverse=True)
+
+print(select([("A", 10), ("B", 5), ("C", 20)]))
+```
+
+
+### 디버깅 문제
+
+1. M01-D1: 입력 10을 넣었을 때 왜 오류가 나는가? 고쳐서 정상 출력 15를 만든다(형식 검증 포함).
+
+``` python
+def add(value, items=[]):
+    items.append(value)
+    return items
+
+first = add(10)
+second = add(20)
+print(first, second)
+```
+
+``` python
+def add(value, items=None):
+    if items is None:
+        items = []
+    items.append(value)
+    return items
+
+first = add(10)
+second = add(20)
+print(first, second)
+```
+
+2. M02-D2: 복사본 수정 후 원본까지 변경된다. 이 데이터 구조에 맞는 복사를 구현한다.
+
+``` python
+original = [{"units": 10}]
+new = original.copy()
+new[0]["units"] = 50
+print(original)
+```
+
+``` python
+original = [{"units": 10}]
+new = [row.copy() for row in original]
+new[0]["units"] = 50
+print(original, new)
+```
+
+### 실무미션

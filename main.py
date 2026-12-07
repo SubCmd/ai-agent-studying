@@ -1,3 +1,4 @@
-# 2. - M02-E2: [3, 5, 8]에 13을 추가하고 마지막 항목을 pop한다.
-# 원래 리스트, 제거 값, 합계를 출력한다.
-
+original = [{"units": 10}]
+new = [row.copy() for row in original]
+new[0]["units"] = 50
+print(original, new)
