@@ -1,14 +1,7 @@
-def parse_units(raw):
-    if not (raw.isascii() and raw.isdecimal() and len(raw) <= 4):
-        raise ValueError("invalid units")
-    return int(raw)
+import json
 
-for raw in ["120", "bad", "99999"]:
-    try:
-        units = parse_units(raw)
-    except ValueError as error:
-        print(f"error: {error}")
-    else:
-        print(f"ok: {units}")
-    finally:
-        print("checked")
+raw = '{"id": "0001", "units": 120}'
+row = json.loads(raw)
+if type(row) is dict and set(row) == {"id", "units"}:
+    if type(row["units"]) is int and 0 <= row["units"] <= 9999:
+        print(json.dumps(row, ensure_ascii=False, indent=2))
