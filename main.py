@@ -1,7 +1,6 @@
-import json
 
-raw = '{"id": "0001", "units": 120}'
-row = json.loads(raw)
-if type(row) is dict and set(row) == {"id", "units"}:
-    if type(row["units"]) is int and 0 <= row["units"] <= 9999:
-        print(json.dumps(row, ensure_ascii=False, indent=2))
+
+
+
+students = ["민수", "지연", "수빈", "도윤"]
+submissions = ["지연", "지연", "수빈", "영수"]
