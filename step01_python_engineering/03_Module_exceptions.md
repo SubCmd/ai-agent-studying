@@ -156,13 +156,17 @@ print(load_rows(path))
 1. M03-E1: pricing.py에 cost(units, price=3)과 main guard를 작성한다. main.py에서 import해 8단위 비용만 출력한다.
 
 ``` python
+# pricing.py
 def cost(units, price=3):
     return units * price
 
-from pricing  import cost
+if __name__ == "__main__":
+    print(cost(5))
 
+# main.py
+from pricing import cost
 
-print(cost(units, price))
+print(cost(8))
 ```
 
 2. M03-E2: Path("note.txt")로 안녕하세요를 UTF-8 파일에 쓰고 읽어 출력한다. with를 사용한다.
@@ -172,7 +176,7 @@ from pathlib import Path
 
 path = Path("note.txt")
 with path.open("w", encoding="utf-8") as file:
-    file.write("note\n")
+    file.write("안녕하세요! 테스트 노트입니다\n")
 with path.open("r", encoding="utf-8") as file:
     text = file.read()
 print(text.strip())
