@@ -147,3 +147,58 @@ print(load_rows(path))
 save_rows(path, [{"id": "0001", "units": 10}])
 print(load_rows(path))
 ```
+
+---
+
+## 연습문제
+
+### 초급
+1. M03-E1: pricing.py에 cost(units, price=3)과 main guard를 작성한다. main.py에서 import해 8단위 비용만 출력한다.
+
+``` python
+def cost(units, price=3):
+    return units * price
+
+from pricing  import cost
+
+
+print(cost(units, price))
+```
+
+2. M03-E2: Path("note.txt")로 안녕하세요를 UTF-8 파일에 쓰고 읽어 출력한다. with를 사용한다.
+
+``` python
+from pathlib import Path
+
+path = Path("note.txt")
+with path.open("w", encoding="utf-8") as file:
+    file.write("note\n")
+with path.open("r", encoding="utf-8") as file:
+    text = file.read()
+print(text.strip())
+```
+
+### 중급
+1. M03-E3: parse_units(raw)가 0~9999 ASCII 숫자를 int로 반환하고 그 외 값은 ValueError를 발생시키도록 한다. "0", "9999", "-1", "bad"를 try/except로 확인한다.
+
+``` python
+
+```
+
+2. - M03-E4: {"id": "0001", "units": 20}를 JSON 문자열로 만들고 다시 객체로 변환한다. JSON 문법 오류 "{"를 json.JSONDecodeError로 처리한다.
+
+``` python
+
+```
+
+
+### 고급
+1. M03-E5: validate_row(row)를 작성한다. 정확히 id/units 키를 가진 dict, id는 ASCII 4자리 숫자 문자열, units는 정확한 int 0~9999여야 한다. 올바르면 그대로 반환하고 아니면 ValueError를 발생시킨다. bool과 음수를 포함해 검증한다.
+``` python
+
+```
+
+2. - M03-E6: load_rows와 save_rows를 확장한다. 루트 list 및 모든 row를 E5 함수로 검증한다. 저장 전에 검증하고 임시 파일로 저장한다. 누락은 [], 손상과 잘못된 레코드는 예외로 전파한다.
+``` python
+
+```
