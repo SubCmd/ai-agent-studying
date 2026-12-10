@@ -1,8 +1,7 @@
-from pathlib import Path
+names = ["민수", "지영", "현우", "서연"]
+scores = [82, 95, 77, 88]
 
-path = Path("note.txt")
-with path.open("w", encoding="utf-8") as file:
-    file.write("note\n")
-with path.open("r", encoding="utf-8") as file:
-    text = file.read()
-print(text.strip())
+rankings = sorted(zip(names, scores), key=lambda x: x[1], reverse=True)
+
+for rank, (name, score) in enumerate(rankings, start=1):
+    print(f"{rank}위 {name} {score}")
