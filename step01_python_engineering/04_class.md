@@ -1,0 +1,120 @@
+# 01. 클래스와 객체
+
+## 1. 왜 클래스가 필요한가?
+
+``` python
+msg1 = {"role": "user", "content": "안녕"}
+msg2 = {"role": "assistant", "content": "안녕하세요!"}
+
+def preview(msg):
+    return f"[{msg['role']}] {msg['content'][:10]}"
+
+print(preview(msg1))
+```
+
+- 문제점
+1. "role"을 "rol"로 오타 내도 막을 수 없음
+2. 데이터와 기능이 따로 놂
+
+- 클래스란?
+: 데이터(속성) + 기능(메서드)을 하나로 묶은 설계도 객체(인스턴스)
+= 설계도로 찍어낸 실제 물건
+
+비유 : 붕어빵 틀 = 클래스, 붕어빨 하나하나 = 객체
+
+``` python
+class Message:
+    pass        # 아무 내용 없는 클래스
+
+m1 = Message()  # 클래스를 호출하면 객체가 만들어진다
+m2 = Message()
+
+print(type(m1)) # <class '__main__.Message'>
+print(m1 == m2) # False → 같은 틀에서 나왔지만 서로 다른 객체
+```
+
+---
+
+## 2. `__init__`과 `self`: 객체가 태어날 때 실행되는 함수
+
+``` python
+class Message:
+    def __init__(self, role, content):
+        self.role = role  # 이 객체의 role 속성
+        self.content = content  # 이 객체의 content 속성
+
+
+m1 = Message("user", "안녕")
+m2 = Message("assistant", "안녕하세요!")
+
+print(m1.role, m1.content)  # user 안녕
+print(m2.role, m2.content)  # assistant 안녕하세요!
+```
+
+| 용어 | 의미 |
+| --- | --- |
+| `__init__` | 객체가 만들어질 때 자동으로 호출되는 초기화 메서드 (생성자) |
+| `self` | "지금 만들어지고 있는 / 지금 사용 중인 바로 그 객체" |
+| `self.role = role` | 매개변수 `role` 값을 객체의 속성 `role`에 저장 |
+| `m1.role` | 점(`.`)으로 객체의 속성에 접근 |
+
+
+### 기본값 사용하는 경우
+
+``` python
+class Message:
+    def __init__(self, role, content, tokens=0):
+        self.role = role
+        self.content = content
+        self.tokens = tokens
+
+
+m = Message("user", "hi")
+print(m.tokens)  # 0
+```
+
+``` python
+class Message:
+    def __init__(self, role, content):
+        self.role = role
+        self.content = content
+
+    def preview(self, length=0):
+        return f"[{self.role}] {self.content[:length]}"
+
+    def word_count(self):
+        return len(self.content.split())
+
+
+m = Message("user", "오늘 서울 날씨 어때?")
+print(m.preview)  # [user] 오늘 서울 날씨 어때
+print(m.preview(4))  # [user] 오늘 서
+print(m.word_count())  # 4
+```
+
+---
+
+## 연습문제
+
+- 문제 1.
+User 클래스를 만드세요. name, email 속성을 가지고, introduce() 메서드는 "안녕하세요, 저는 {name}입니다."를 반환합니다.
+
+``` python
+class User:
+    def __init__(self, name, email):
+        self.name = name
+        self.email = email
+
+    def introduce(self):
+        return f"안녕하세요, 저는 {self.name}입니다."
+
+
+u = User("ted", "ted@gm.com")
+print(u.introduce())
+
+```
+
+- 문제 2
+``` python
+
+```

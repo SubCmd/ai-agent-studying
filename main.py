@@ -1,7 +1,15 @@
-names = ["민수", "지영", "현우", "서연"]
-scores = [82, 95, 77, 88]
+# User 클래스를 만드세요. name, email 속성을 가지고,
+# introduce() 메서드는 "안녕하세요, 저는 {name}입니다."를 반환합니다.
 
-rankings = sorted(zip(names, scores), key=lambda x: x[1], reverse=True)
 
-for rank, (name, score) in enumerate(rankings, start=1):
-    print(f"{rank}위 {name} {score}")
+class User:
+    def __init__(self, name, email):
+        self.name = (name,)
+        self.email = email
+
+    def introduce(self):
+        return f"안녕하세요, 저는 {self.name}입니다."
+
+
+u = User("ted", "ted@gm.com")
+print(u.introduce())
