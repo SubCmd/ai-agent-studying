@@ -184,6 +184,7 @@ while (units + 1) * unit_price <= budget:
     units += 1
 print(f"units={units}, remaining={budget - units * unit_price}")
 
+
 ### 디버깅 문제
 
 1. M01-D1: 입력 10을 넣었을 때 왜 오류가 나는가? 고쳐서 정상 출력 15를 만든다(형식 검증 포함).

@@ -115,6 +115,89 @@ print(u.introduce())
 ```
 
 - 문제 2
-``` python
+BankAccount 클래스: owner, balance(기본값 0) 속성. deposit(amount)는 잔액을 늘리고, withdraw(amount)는 잔액이 충분할 때만 빼고 True, 부족하면 빼지 않고 False를 반환합니다.
 
+
+``` python
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance = self.balance + amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            return False
+        self.balance = self.balance - amount
+        return True
+
+
+acc = BankAccount("Ted")
+acc.deposit(1000)
+print(acc.withdraw(300), acc.balance)  # True 700
+print(acc.withdraw(5000), acc.balance)  # False 700
+```
+
+- 문제 3
+TokenBudget 클래스를 만드세요. (LLM 호출 시 토큰 예산 관리)
+
+``` python
+class TokenBudget:
+    def __init__(self, limit, used=0):
+        self.limit = limit
+        self.used = used
+
+    def use(self, tokens):
+        self.used = self.used + tokens
+
+    def remaining(self):
+        return self.limit - self.used
+
+    def is_over(self):
+        return self.used > self.limit
+
+
+b = TokenBudget(1000)
+b.use(800)
+print(f"잔액: {b.remaining()}, {b.is_over()}")
+b.use(300)
+print(f"잔액: {b.remaining()}, {b.is_over()}")
+```
+
+- 문제 4. 
+Conversation 클래스를 만드세요.
+> 속성 messages : 빈 리스트로 시작 (각 원소는 {"role": ..., "content": ...} 딕셔너리)
+> add(role, content) : 메시지 추가
+> last() : 마지막 메시지 딕셔너리 반환, 비어 있으면 None
+> count_by_role(role) : 해당 role의 메시지 개수 반환
+
+``` python
+class Conversation:
+    def __init__(self):
+        self.messages = []
+
+    def add(self, role, content):
+        self.messages.append({"role": role, "content": content})
+
+    def last(self):
+        if len(self.messages) == 0:
+            return None
+        return self.messages[-1]
+
+    def count_by_role(self, role):
+        count = 0
+        for m in self.messages:
+            if m["role"] == role:
+                count += 1
+        return count
+
+
+c = Conversation()
+c.add("user", "안녕")
+c.add("assistant", "안녕하세요")
+c.add("user", "날씨 알려줘")
+print(c.last())  # {'role': 'user', 'content': '날씨 알려줘'}
+print(c.count_by_role("user"))  # 2
 ```
