@@ -201,3 +201,146 @@ c.add("user", "날씨 알려줘")
 print(c.last())  # {'role': 'user', 'content': '날씨 알려줘'}
 print(c.count_by_role("user"))  # 2
 ```
+
+---
+
+# 02. 클래스 속성과 객체 협력
+
+``` python
+class ChatModel:
+    provider = "openai"  # 클래스 속성: 모든 객체가 공유
+
+    def __init__(self, model_name):
+        self.model_name = model_name  # 인스턴스 속성 : 객체마다 따로
+
+
+a = ChatModel("gpt-small")
+b = ChatModel("gpt-large")
+
+print(a.provider, b.provider)  # openai openai (공유)
+print(a.model_name, b.model_name)  # gpt-small gpt-large (각자)
+print(ChatModel.provider)  # openai (클래스 이름으로도 접근 가능)
+```
+
+| 구분 | 정의 위치 | 소유자 | 용도 |
+| --- | ------ | ---- | ---- |
+| 인스턴스 속성 | `__init__`안에서 `self.x = ...` | 각 객체 | 객체마다 다른 값 |
+| 클래스 속성 | 클래스 바로 아래 | 클래스 (전체 공유) | 공통 설정값 |
+
+- 속성을 읽는 순서?
+: `a.provider`를 읽으면 파이썬은 1.객체 자신 -> 2.클래스 순서로 찾음
+
+``` python
+a.provider = "anthropic"   # a 객체에만 인스턴스 속성이 새로 생김
+print(a.provider)          # anthropic  (객체 자신에서 찾음)
+print(b.provider)          # openai     (클래스에서 찾음)
+print(ChatModel.provider)  # openai     (클래스 속성은 그대로)
+```
+
+## 클래스 속성 활용 : 생성된 객체 수 세기
+
+``` python
+class Agent:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        Agent.count += 1  # ✅ 반드시 "클래스이름.속성"으로 수정
+
+Agent("a")
+Agent("b")
+Agent("c")
+print(Agent.count)
+```
+
+### 중요한 사항!
+list, dict 등 바뀌는 값들은 반드시 `__init__` 안에서 만듬
+
+---
+
+## 2. 객체를 리스트/딕셔너리에 담기
+
+``` python
+class Document:
+    def __init__(self, title, text):
+        self.title = title
+        self.text = text
+
+
+docs = [
+    Document("휴가 규정", "연차는 15일입니다."),
+    Document("보안 규정", "비밀번호는 90일마다 변경합니다."),
+    Document("복지 규정", "점심 식대를 지원합니다."),
+]
+
+for d in docs:
+    if "비밀번호" in d.text:
+        print(d.title)            # 보안 규정
+
+by_title = {}
+for d in docs:
+    by_title[d.title] = d
+print(by_title["휴가 규정"].text)   # 연차는 15일입니다.
+```
+
+## 3. 조합(Composition): 객체가 다른 객체를 가진다
+
+``` python 
+class Message:
+    def __init__(self, role, content):
+        self.role = role
+        self.content = content
+
+
+class Conversation:
+    def __init__(self):
+        self.messages = []
+
+    def add(self, role, content):
+        self.messages.append(Message(role, content))
+
+    def to_list(self):
+        result = []
+        for m in self.messages:
+            result.append({"role": m.role, "content": m.content})
+        return result
+
+
+class ChatBot:
+    def __init__(self, name):
+        self.name = name
+        self.conversation = Conversation()
+
+    def chat(self, user_text):
+        self.conversation.add("user", user_text)
+        answer = f"{self.name}: '{user_text}' 잘 들었어요."
+        self.conversation.add("assistant", answer)
+        return answer
+
+
+bot = ChatBot("튜터봇")
+bot.chat("안녕")
+bot.chat("클래스 알려줘")
+print(bot.conversation.to_list())
+print(len(bot.conversation.messages))
+```
+
+- 객체를 다른 객체에 "넘겨주기"
+
+``` python
+class Retriever:
+    def __init__(self, documents):
+        self.documents = documents  # Document 객체 리스트를 받아서 보관
+
+    def search(self, keyword):
+        found = []
+        for d in self.documents:
+            if keyword in d.text:
+                found.append()
+        return found
+        
+
+r = Retriever(docs)
+for d in r.search("규정") + r.search("연차"):
+    print(d.title)
+```
