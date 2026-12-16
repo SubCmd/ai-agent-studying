@@ -1,48 +1,36 @@
-<<<<<<< HEAD
-# 설비 센서 데이터를 벡터·행렬로: 샘플 여러 개를 한 번에 예측하기
+# 신경망 기초: 뉴런 → 층 → 활성화 함수 (순수 NumPy)
 import numpy as np
-import time
-X = np.array([[60, 1.2, 30],      # 행 = 샘플(설비 1대 기록)
-              [85, 4.1, 55],      # 열 = 특징(온도℃, 진동mm/s, 가동시간h)
-              [72, 3.6, 40],
-              [66, 1.6, 35]])
-print("X.shape =", X.shape)       # (샘플 수, 특징 수)
+relu = lambda z: np.maximum(0, z)            # 활성화 함수: 음수는 0, 양수는 그대로
 
-w = np.array([0.5, 8.0, 0.2])     # 파라미터: 특징마다 가중치 1개 → 벡터
-b = -40.0
-x0 = X[0]                         # 샘플 1개 = 길이 3짜리 벡터
-print("샘플 1개 점수:", round(x0 @ w + b, 2), "=", round(sum(xi*wi for xi, wi in zip(x0, w)) + b, 2))
-print("전체 한 번에 :", (X @ w + b).round(2))  # (4,3) @ (3,) → (4,)
+# 특징 2개(진동 이상?, 온도 이상?) → "둘 중 하나만 이상"일 때 점검(1)  ※ XOR 패턴
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 1, 1, 0])
 
-# 브로드캐스팅: 열(특징)마다 평균·표준편차로 표준화
-X_std = (X - X.mean(axis=0)) / X.std(axis=0)
-print("표준화 후 열 평균:", np.abs(X_std.mean(axis=0).round(6)), "열 표준편차:", X_std.std(axis=0).round(6))
+# ① 뉴런 1개 = Day 5의 x @ w + b. 직선 하나로는 이 패턴을 못 맞힌다
+best = min(np.mean(((X @ w + b) > 0) != y)
+           for w in np.random.default_rng(0).uniform(-3, 3, (5000, 2)) for b in np.linspace(-3, 3, 13))
+print("뉴런 1개 최소 오답률:", best)
 
-# 반복문 vs 행렬 연산 속도 (샘플 100만 개)
-big = np.random.default_rng(0).normal(size=(1_000_000, 3))
-t = time.perf_counter(); s1 = [sum(r[j]*w[j] for j in range(3)) + b for r in big]; t1 = time.perf_counter() - t
-t = time.perf_counter(); s2 = big @ w + b;                                     t2 = time.perf_counter() - t
-print(f"반복문 {t1:.2f}s vs 행렬 {t2:.4f}s → 약 {t1/t2:.0f}배, 결과 같음: {np.allclose(s1, s2)}")
+# ② 층 = 뉴런 여러 개를 나란히: 가중치 벡터 → 가중치 행렬 W1 (2특징 × 2뉴런)
+W1 = np.array([[1, 1], [1, 1]]); b1 = np.array([0, -1])
+w2 = np.array([1, -2]);          b2 = 0      # 출력 뉴런 1개
+H = relu(X @ W1 + b1)                        # 은닉층 출력 shape (4, 2)
+print("은닉층 H:\n", H)
+print("2층 + ReLU 예측:", H @ w2 + b2, "정답:", y)
 
-# X.shape = (4, 3)
-# 샘플 1개 점수: 5.6 = 5.6
-# 전체 한 번에 : [ 5.6 46.3 32.8 12.8]
-# 표준화 후 열 평균: [0. 0. 0.] 열 표준편차: [1. 1. 1.]
-# 반복문 1.08s vs 행렬 0.0042s → 약 255배, 결과 같음: True
-=======
-# User 클래스를 만드세요. name, email 속성을 가지고,
-# introduce() 메서드는 "안녕하세요, 저는 {name}입니다."를 반환합니다.
+# ③ 활성화 함수를 빼면? 두 층이 행렬 하나로 합쳐진다 = 뉴런 1개와 같음
+W_merged = W1 @ w2; b_merged = b1 @ w2 + b2
+print("ReLU 없이 2층:", X @ W1 @ w2 + b1 @ w2 + b2, "= 1층:", X @ W_merged + b_merged)
+print("파라미터 수:", W1.size + b1.size + w2.size + 1)
 
-
-class User:
-    def __init__(self, name, email):
-        self.name = (name,)
-        self.email = email
-
-    def introduce(self):
-        return f"안녕하세요, 저는 {self.name}입니다."
-
-
-u = User("ted", "ted@gm.com")
-print(u.introduce())
->>>>>>> 3658988d7e8262807cfee05b756ab5afb1d96155
+'''
+뉴런 1개 최소 오답률: 0.25
+은닉층 H:
+ [[0 0]
+ [1 0]
+ [1 0]
+ [2 1]]
+2층 + ReLU 예측: [0 1 1 0] 정답: [0 1 1 0]
+ReLU 없이 2층: [2 1 1 0] = 1층: [2 1 1 0]
+파라미터 수: 9
+'''
