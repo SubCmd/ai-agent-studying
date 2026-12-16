@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 설비 센서 데이터를 벡터·행렬로: 샘플 여러 개를 한 번에 예측하기
 import numpy as np
 import time
@@ -28,3 +29,20 @@ print(f"반복문 {t1:.2f}s vs 행렬 {t2:.4f}s → 약 {t1/t2:.0f}배, 결과 �
 # 전체 한 번에 : [ 5.6 46.3 32.8 12.8]
 # 표준화 후 열 평균: [0. 0. 0.] 열 표준편차: [1. 1. 1.]
 # 반복문 1.08s vs 행렬 0.0042s → 약 255배, 결과 같음: True
+=======
+# User 클래스를 만드세요. name, email 속성을 가지고,
+# introduce() 메서드는 "안녕하세요, 저는 {name}입니다."를 반환합니다.
+
+
+class User:
+    def __init__(self, name, email):
+        self.name = (name,)
+        self.email = email
+
+    def introduce(self):
+        return f"안녕하세요, 저는 {self.name}입니다."
+
+
+u = User("ted", "ted@gm.com")
+print(u.introduce())
+>>>>>>> 3658988d7e8262807cfee05b756ab5afb1d96155
