@@ -166,12 +166,83 @@ deactivate
 ## 연습문제
 
 ### 1번
+`calc.py`에 `add(a, b)`, `multiply(a, b)` 함수와 상수 `PI = 3.14`를 만들고, `main.py`에서 세 가지 방식(import calc, from calc import add, import calc as c)으로 각각 사용해 보세요.
+
+``` python
+# calc.py
+PI = 3.14
+
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+```
 
 
-### 2번
+``` python
+# main.py
+import calc
+print(calc.add(1, 2), calc.PI)
+
+from calc import add
+print(add(3, 4))
+
+import calc as c
+print(c.multiply(1, 2))
+```
+
+
+### 2번 
+`calc.py` 아래쪽에 `print("calc 로드됨")`을 넣고 `main.py`를 실행해 보세요. 그 다음 이 print가 `calc.py`를 직접 실행할 때만 나오도록 고치세요.
+
+``` python
+PI = 3.14
+
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+
+if __name__ == "__main__":
+    print("calc 로드됨")
+```
 
 
 ### 3번
+`datetime`을 사용해 `days_until(date_text)` 함수를 만드세요. "2027-01-01" 같은 문자열을 받아 오늘부터 그 날까지 남은 일수를 반환합니다. (힌트: `datetime.fromisoformat()`, 두 `datetime`을 빼면 timedelta가 나오고 .days 속성이 있음)
+
+``` python
+# `datetime`을 사용해 `days_until(date_text)` 함수를 만드세요.
+# "2027-01-01" 같은 문자열을 받아 오늘부터 그 날까지 남은 일수를 반환합니다.
+# (힌트: `datetime.fromisoformat()`, 두 `datetime`을 빼면 timedelta가 나오고 .days 속성이 있음)
+
+from datetime import datetime
+
+def days_until(date_text):
+    target = datetime.fromisoformat(date_text)
+    diff = target - datetime.now()
+    return diff.days + 1
+
+print(days_until("2027-01-01"))
+```
 
 
 ### 4번
+`pathlib`을 사용해서 `make_log_path(base_dir, model_name)` 함수를 만드세요.
+- `base_dir/logs/` 폴더가 없으면 만들기 `(parents=True, exist_ok=True 옵션)`
+- `logs/모델이름_YYYYMMDD.log` 경로(`Path` 객체)를 반환
+
+``` python
+from datetime import datetime
+from pathlib import Path
+
+def make_log_path(base_dir, model_name):
+    log_dir = Path(base_dir) / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    today = datetime.now().strftime("%Y%m%d")
+    return log_dir / f"{model_name}_{today}.log"
+
+print(make_log_path("tmp_project", "small_model"))
+```
