@@ -1,31 +1,45 @@
-# 텍스트를 숫자로: 단어·문자·서브워드(BPE) 토큰화 비교 (순수 Python)
-from collections import Counter
-corpus = ["low", "lower", "lowest", "newer", "newest", "wider"] * 5   # 학습용 말뭉치
-new = "slowest"                                                       # 처음 보는 단어
+import numpy as np
 
-word_vocab = {w: i for i, w in enumerate(sorted(set(corpus)))}
-print("단어 사전: ", len(word_vocab), "개 | 'slowest →", word_vocab.get(new, "[UNK]"))
-chars = sorted(set("".join(corpus)))
-print("문자 사전:", len(chars), "개 | 'slowest' →", len(new), "토큰:", list(new))
+vocab = {"왕": 0, "여왕": 1, "남자": 2, "여자": 3, "사과": 4}
+ids = np.array([vocab[t] for t in ["왕", "여자", "사과"]])
+print("토큰 ID:", ids, "→ '사과(4)'가 '왕(0)'보다 4배 크다? 의미 없음")
 
-def merge(toks, pair):                    # 붙어 있는 두 조각 pair를 하나로 합치기
-    out, i = [], 0
-    while i < len(toks):
-        if i < len(toks) - 1 and (toks[i], toks[i+1]) == pair: out.append(toks[i] + toks[i+1]); i += 2
-        else: out.append(toks[i]); i += 1
-    return out
+onehot = np.eye(len(vocab))[ids]  # ① 원-핫: 크기 착시 제거
+print("원-핫 shape:", onehot.shape, "| 왕:", onehot[0])
 
-# BPE 학습: "가장 자주 붙어 나오는 쌍"을 하나로 합치는 걸 6번 반복
+#            [왕족, 남성, 사람]  ← 설명용 축 (실제는 학습되고 이름 없음)
+E = np.array(
+    [
+        [1.0, 1.0, 1.0],  # 왕
+        [1.0, -1.0, 1.0],  # 여왕
+        [0.0, 1.0, 1.0],  # 남자
+        [0.0, -1.0, 1.0],  # 여자
+        [0.0, 0.0, 0.0],
+    ]
+)  # 사과
+print("임베딩 행렬 E shape:", E.shape, "= (사전 크기, 차원 수)")
 
-words, merges = [list(w) for w in corpus], []
-for _ in range(10):
-    pair = Counter(p for w in words for p in zip(w, w[1:])).most_common(1)[0][0]
-    merges.append(pair); words = [merge(w, pair) for w in words]
-print("학습된 병합:", ["+".join(p) for p in merges])
+lookup = E[ids]  # ② 임베딩 = 표에서 행 꺼내기
+print("원-핫 @ E == E[ids] ?", np.array_equal(onehot @ E, lookup))
+print("문장 → 행렬:\n", lookup)
 
-vocab = {t: i for i, t in enumerate(chars + ["".join(p) for p in merges])}
-for w in ["lowest", new]:
-    toks = list(w)
-    for p in merges: toks = merge(toks, p)            # 추론: 학습 순서대로 병합 적용
-    print(f"{w:8} → {toks} → ID {[vocab.get(t, '[UNK]') for t in toks]}")
-print("사전 크기:", len(vocab))
+v = E[vocab["왕"]] - E[vocab["남자"]] + E[vocab["여자"]]  # ③ 의미 산술
+match = [t for t, i in vocab.items() if np.array_equal(E[i], v)]
+print("왕 - 남자 + 여자 =", v, "→", match)
+print(
+    "파라미터 수:",
+    E.size,
+    "| 실제 예: 사전 100,000 × 1,024차원 =",
+    f"{100_000 * 1024:,}",
+)
+
+# 토큰 ID: [0 3 4] → '사과(4)'가 '왕(0)'보다 4배 크다? 의미 없음
+# 원-핫 shape: (3, 5) | 왕: [1. 0. 0. 0. 0.]
+# 임베딩 행렬 E shape: (5, 3) = (사전 크기, 차원 수)
+# 원-핫 @ E == E[ids] ? True
+# 문장 → 행렬:
+# [[ 1.  1.  1.]
+# [ 0. -1.  1.]
+# [ 0.  0.  0.]]
+# 왕 - 남자 + 여자 = [ 1. -1.  1.] → ['여왕']
+# 파라미터 수: 15 | 실제 예: 사전 100,000 × 1,024차원 = 102,400,000
