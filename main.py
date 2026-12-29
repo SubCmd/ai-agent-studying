@@ -1,44 +1,62 @@
-# 유사도: 내적 vs 코사인 (순수 NumPy)
+# 언어 모델 = 다음 토큰 예측 (순수 NumPy, 바이그램 카운트 모델)
 import numpy as np
 
-#        [엔진, 온도, 일정]  ← 설명용 축 (실제 임베딩은 학습되고 축 이름 없음)
-docs = {
-    "엔진 과열 점검 절차": np.array([0.9, 0.8, 0.0]),
-    "구동부 온도 상승 대응": np.array([0.7, 0.9, 0.1]),
-    "회의실 예약 일정 안내": np.array([0.0, 0.1, 0.9]),
-    "엔진 정비 매뉴얼 전권(긴 문서)": np.array([3.0, 0.5, 1.5]),
-}
+np.set_printoptions(precision=2, suppress=True)
+corpus = [
+    "엔진 온도 상승 경고",
+    "엔진 온도 정상",
+    "엔진 진동 상승 경고",
+    "구동부 온도 상승 경고",
+    "엔진 온도 상승 점검",
+]
+toks = [["<s>"] + s.split() + ["</s>"] for s in corpus]  # 문장 시작/끝 토큰
+vocab = sorted({t for s in toks for t in s})
+V = len(vocab)
+idx = {t: i for i, t in enumerate(vocab)}
 
-q = np.array([0.8, 0.9, 0.0])  # 질문: "엔진이 뜨거워요"
-names, D = list(docs), np.array(list(docs.values()))  # D: (문서 4, 차원 3)
-
-dot = D @ q  # ① 내적: 방향 × 길이
-norm = np.linalg.norm(D, axis=1)  # 각 문서 벡터의 길이
-cos = dot / (norm * np.linalg.norm(q))  # ② 코사인: 길이를 나눠 없애고 방향만
-for n, d, l, c in zip(names, dot, norm, cos):
-    print(f"{n:<22} 내적 {d:5.2f} | 길이 {l:4.2f} | 코사인 {c:5.3f}")
-
-print("내적 1등  :", names[np.argmax(dot)])
-print("코사인 1등:", names[np.argmax(cos)])
-top2 = np.argsort(-cos)[:2]  # ③ 상위 k개 = 검색 결과
-print("코사인 Top-2:", [names[i] for i in top2])
-
-Dn = D / norm[:, None]  # ④ 미리 정규화(길이 1)해 두면
-qn = q / np.linalg.norm(q)
-print("정규화 후 내적 == 코사인 ?", np.allclose(Dn @ qn, cos))
+# ① 학습 데이터: 정답(레이블)은 '바로 다음 토큰' — 텍스트 자체가 레이블
+pairs = [(idx[a], idx[b]) for s in toks for a, b in zip(s, s[1:])]
 print(
-    "코사인 범위 예: 같은 방향",
-    round(float(qn @ qn), 2),
-    "| 반대 방향",
-    round(float(qn @ -qn), 2),
+    "사전",
+    V,
+    "개 | 학습 쌍",
+    len(pairs),
+    "개 | 예:",
+    [(vocab[a], vocab[b]) for a, b in pairs[:3]],
 )
+C = np.full((V, V), 0.1)  # 안 본 조합도 0.1(스무딩)
+for a, b in pairs:
+    C[a, b] += 1  # ② '학습' = 이어짐 횟수 세기
+logits = np.log(C)  # 점수(logit)로 보기
 
-# 엔진 과열 점검 절차            내적  1.44 | 길이 1.20 | 코사인 0.993
-# 구동부 온도 상승 대응           내적  1.37 | 길이 1.14 | 코사인 0.994
-# 회의실 예약 일정 안내           내적  0.09 | 길이 0.91 | 코사인 0.083
-# 엔진 정비 매뉴얼 전권(긴 문서)     내적  2.85 | 길이 3.39 | 코사인 0.698
-# 내적 1등  : 엔진 정비 매뉴얼 전권(긴 문서)
-# 코사인 1등: 구동부 온도 상승 대응
-# 코사인 Top-2: ['구동부 온도 상승 대응', '엔진 과열 점검 절차']
-# 정규화 후 내적 == 코사인 ? True
-# 코사인 범위 예: 같은 방향 1.0 | 반대 방향 -1.0
+
+def softmax(z):
+    e = np.exp(z - z.max())
+    return e / e.sum()
+
+
+def next_dist(tok):
+    return softmax(logits[idx[tok]])  # ③ 추론: 다음 토큰 확률분포
+
+
+p = next_dist("온도")
+print(
+    "P(다음 | '온도') 상위:",
+    [(vocab[i], round(float(p[i]), 2)) for i in np.argsort(-p)[:3]],
+    "| 합",
+    p.sum().round(2),
+)
+seq = ["<s>", "엔진"]  # ④ 예측한 토큰을 붙이고 또 예측
+while seq[-1] != "</s>" and len(seq) < 8:
+    seq.append(vocab[int(np.argmax(next_dist(seq[-1])))])  # 가장 확률 높은 것 선택
+print("생성:", " ".join(seq[1:-1]))
+for s in ["엔진 온도 상승 경고", "경고 상승 온도 엔진"]:  # ⑤ 평가: 문장의 평균 손실
+    t = ["<s>"] + s.split() + ["</s>"]
+    loss = np.mean([-np.log(next_dist(a)[idx[b]]) for a, b in zip(t, t[1:])])
+    print(f"'{s}' 평균 손실 {loss:.2f} | perplexity {np.exp(loss):.1f}")
+
+# 사전 10 개 | 학습 쌍 24 개 | 예: [('<s>', '엔진'), ('엔진', '온도'), ('온도', '상승')]
+# P(다음 | '온도') 상위: [('상승', 0.62), ('정상', 0.22), ('</s>', 0.02)] | 합 1.0
+# 생성: 엔진 온도 상승 경고
+# '엔진 온도 상승 경고' 평균 손실 0.41 | perplexity 1.5
+# '경고 상승 온도 엔진' 평균 손실 3.90 | perplexity 49.6

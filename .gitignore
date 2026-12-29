@@ -1,0 +1,8 @@
+# cache
+__pyache__
+
+# vscode
+.vscode
+
+# 가상환경
+.venv
